@@ -11,7 +11,7 @@ Usage:
   python3 tools/check_python.py [scenario.json ...]
   python3 tools/check_python.py --verbose
 
-Requires: pip install eventdispatch (>= 0.3.1)
+Requires: pip install eventdispatch (>= 0.3.2)
 """
 from __future__ import annotations
 

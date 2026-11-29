@@ -4,9 +4,6 @@
   "description": "A rejected CSWait in the same batch as an accepted one does not hold up the drain: the accepted one registers, the rejected one is dropped, and the rest of the batch runs.",
   "spec": "queue.md#cs-gate",
   "dispatch": "cs",
-  "divergences": {
-    "python-eventdispatch": "0.3.1 counts the rejected CSWait among the identifiers the drain waits for; it never registers, so the drain blocks forever (DIVERGENCES.md#overlap)"
-  },
   "steps": [
     {
       "op": "inject",
