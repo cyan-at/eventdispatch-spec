@@ -1,0 +1,78 @@
+{
+  "id": "cs/release-before-wait",
+  "profile": "cs",
+  "description": "A release with no registered CSWait for its left is lost; a later CSWait is not satisfied by it.",
+  "spec": "cs.md#csrelease",
+  "dispatch": "cs",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSRelease",
+          "a",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSWait",
+          "a",
+          "r1",
+          "FxLog",
+          "x"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "absent": [
+          [
+            "dispatch",
+            "x"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSRelease",
+          "a",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "dispatch",
+            "x"
+          ],
+          [
+            "finish",
+            "x"
+          ]
+        ]
+      }
+    }
+  ]
+}

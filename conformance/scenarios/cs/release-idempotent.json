@@ -1,0 +1,92 @@
+{
+  "id": "cs/release-idempotent",
+  "profile": "cs",
+  "description": "Releasing the same left twice in one round counts once.",
+  "spec": "cs.md#rounds",
+  "dispatch": "cs",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSWait",
+          "a,b",
+          "r1",
+          "FxLog",
+          "x"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSRelease",
+          "a",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSRelease",
+          "a",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "absent": [
+          [
+            "dispatch",
+            "x"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSRelease",
+          "b",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "dispatch",
+            "x"
+          ],
+          [
+            "finish",
+            "x"
+          ]
+        ]
+      }
+    }
+  ]
+}

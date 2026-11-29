@@ -1,0 +1,45 @@
+{
+  "id": "cs/unit-round",
+  "profile": "cs",
+  "description": "A round completes when every left is released once; all waiting rights are released.",
+  "spec": "cs.md#composite-semaphore",
+  "unit": "composite_semaphore",
+  "keys": [
+    "a",
+    "b"
+  ],
+  "steps": [
+    {
+      "op": "acquire",
+      "id": "r1"
+    },
+    {
+      "op": "acquire",
+      "id": "r2"
+    },
+    {
+      "op": "release",
+      "key": "a",
+      "status": null
+    },
+    {
+      "op": "expect",
+      "waiting": [
+        "r1",
+        "r2"
+      ]
+    },
+    {
+      "op": "release",
+      "key": "b",
+      "status": null
+    },
+    {
+      "op": "expect",
+      "released": [
+        "r1",
+        "r2"
+      ]
+    }
+  ]
+}

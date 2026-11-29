@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cyan-at/eventdispatch-spec/schemas/queue-item.schema.json",
+  "title": "eventdispatch queue item",
+  "description": "[name, arg1, arg2, ...]: an event's registry name followed by its arguments. An empty array is a valid value that a dispatch skips.",
+  "type": "array",
+  "prefixItems": [
+    {
+      "type": "string",
+      "minLength": 1,
+      "description": "registry name"
+    }
+  ],
+  "items": true
+}

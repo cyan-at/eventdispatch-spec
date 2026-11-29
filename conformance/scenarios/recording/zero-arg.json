@@ -1,0 +1,34 @@
+{
+  "id": "recording/zero-arg",
+  "profile": "recording",
+  "description": "A recording event may have no arguments.",
+  "spec": "recording.md#deserialize",
+  "dispatch": "sim-recording",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxRecPing"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "records": {
+        "equals": [
+          {
+            "event": "FxRecPing",
+            "args": [],
+            "outcome": "PONG",
+            "t": 1,
+            "duration": 1
+          }
+        ]
+      }
+    }
+  ]
+}

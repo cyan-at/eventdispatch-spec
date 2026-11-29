@@ -1,0 +1,54 @@
+{
+  "id": "sim/ties",
+  "profile": "sim",
+  "description": "Equal completion times fire in quote order.",
+  "spec": "sim.md#ordering",
+  "dispatch": "sim",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxSim",
+          "a",
+          1
+        ],
+        [
+          "FxSim",
+          "b",
+          1
+        ],
+        [
+          "FxSim",
+          "c",
+          1
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "finish",
+            "a",
+            1
+          ],
+          [
+            "finish",
+            "b",
+            1
+          ],
+          [
+            "finish",
+            "c",
+            1
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "sim/cs-in-sim",
+  "profile": "sim",
+  "description": "CSWait and CSRelease run outside the simulated clock; the pending item enters the sim at the current time.",
+  "spec": "sim.md#cs",
+  "dispatch": "sim",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxSim",
+          "a",
+          3
+        ],
+        [
+          "CSWait",
+          "k",
+          "r1",
+          "FxSim",
+          "x",
+          1
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSRelease",
+          "k",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "finish",
+            "a",
+            3
+          ],
+          [
+            "finish",
+            "x",
+            4
+          ]
+        ]
+      }
+    }
+  ]
+}

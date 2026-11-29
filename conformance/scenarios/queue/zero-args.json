@@ -1,0 +1,39 @@
+{
+  "id": "queue/zero-args",
+  "profile": "queue",
+  "description": "The default deserialize rejects an item with no arguments after the name.",
+  "spec": "queue.md#deserialize",
+  "dispatch": "queue",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxLog"
+        ],
+        [
+          "FxLog",
+          "a"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "dispatch",
+            "a"
+          ],
+          [
+            "finish",
+            "a"
+          ]
+        ]
+      }
+    }
+  ]
+}

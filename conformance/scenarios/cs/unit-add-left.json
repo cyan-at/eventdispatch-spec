@@ -1,0 +1,61 @@
+{
+  "id": "cs/unit-add-left",
+  "profile": "cs",
+  "description": "A left added between rounds joins the next round.",
+  "spec": "cs.md#composite-semaphore",
+  "unit": "composite_semaphore",
+  "keys": [
+    "a"
+  ],
+  "steps": [
+    {
+      "op": "acquire",
+      "id": "r1"
+    },
+    {
+      "op": "release",
+      "key": "a",
+      "status": null
+    },
+    {
+      "op": "expect",
+      "released": [
+        "r1"
+      ]
+    },
+    {
+      "op": "forget",
+      "id": "r1"
+    },
+    {
+      "op": "add_left",
+      "key": "b"
+    },
+    {
+      "op": "acquire",
+      "id": "r2"
+    },
+    {
+      "op": "release",
+      "key": "a",
+      "status": null
+    },
+    {
+      "op": "expect",
+      "waiting": [
+        "r2"
+      ]
+    },
+    {
+      "op": "release",
+      "key": "b",
+      "status": null
+    },
+    {
+      "op": "expect",
+      "released": [
+        "r2"
+      ]
+    }
+  ]
+}

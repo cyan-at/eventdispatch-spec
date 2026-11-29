@@ -1,0 +1,43 @@
+{
+  "id": "recording/wall-basic",
+  "profile": "recording",
+  "description": "On the wall clock, the record carries real times and no quote.",
+  "spec": "recording.md#wall-clock",
+  "dispatch": "wall-recording",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxRecWall",
+          "a",
+          "DONE",
+          true
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "records": {
+        "equals": [
+          {
+            "event_id": 0,
+            "event": "FxRecWall",
+            "outcome": "DONE",
+            "wake": true,
+            "$present": [
+              "started_at",
+              "t"
+            ],
+            "$absent": [
+              "duration"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

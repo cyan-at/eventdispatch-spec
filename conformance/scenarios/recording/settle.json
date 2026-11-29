@@ -1,0 +1,39 @@
+{
+  "id": "recording/settle",
+  "profile": "recording",
+  "description": "An outcome shorter than its quote is recorded as actual_duration.",
+  "spec": "recording.md#settling",
+  "dispatch": "sim-recording",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxRec",
+          "a",
+          4,
+          "SETTLED",
+          true,
+          1
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "records": {
+        "equals": [
+          {
+            "event": "FxRec",
+            "duration": 4,
+            "actual_duration": 1,
+            "outcome": "SETTLED",
+            "t": 4
+          }
+        ]
+      }
+    }
+  ]
+}

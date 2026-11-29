@@ -1,0 +1,52 @@
+{
+  "id": "queue/dispatch-error",
+  "profile": "queue",
+  "description": "If dispatch fails, finish is not called; other events are unaffected.",
+  "spec": "core.md#errors",
+  "dispatch": "queue",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxFail",
+          "a"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxLog",
+          "b"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "dispatch",
+            "a"
+          ],
+          [
+            "dispatch",
+            "b"
+          ],
+          [
+            "finish",
+            "b"
+          ]
+        ]
+      }
+    }
+  ]
+}

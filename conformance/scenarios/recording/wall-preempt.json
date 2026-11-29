@@ -1,0 +1,62 @@
+{
+  "id": "recording/wall-preempt",
+  "profile": "recording",
+  "description": "On the wall clock, cancel asks the running event to stop; the PREEMPTED record carries its partial outcome and on_preempt's notes and wake.",
+  "spec": "recording.md#preemption",
+  "dispatch": "wall-recording",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxRecWallWait",
+          "a"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "contains": [
+          [
+            "dispatch",
+            "a"
+          ]
+        ]
+      },
+      "records": {
+        "equals": []
+      }
+    },
+    {
+      "op": "cancel",
+      "event_id": 0
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "records": {
+        "equals": [
+          {
+            "event_id": 0,
+            "event": "FxRecWallWait",
+            "outcome": "PREEMPTED",
+            "partial_outcome": "STOPPED",
+            "wake": false,
+            "notes": {
+              "note": "stopped"
+            },
+            "$present": [
+              "elapsed"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

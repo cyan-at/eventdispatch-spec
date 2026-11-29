@@ -1,0 +1,47 @@
+{
+  "id": "recording/sim-preempt",
+  "profile": "recording",
+  "description": "A cancelled pending recording event gets a PREEMPTED record at cancel time, with elapsed and progress; it never runs.",
+  "spec": "recording.md#preemption",
+  "dispatch": "sim-recording",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxSimCancel",
+          "a",
+          1,
+          1
+        ],
+        [
+          "FxRec",
+          "b",
+          4,
+          "DONE",
+          true
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "records": {
+        "equals": [
+          {
+            "event_id": 1,
+            "event": "FxRec",
+            "outcome": "PREEMPTED",
+            "t": 1,
+            "started_at": 0,
+            "elapsed": 1,
+            "progress": 0.25,
+            "duration": 4
+          }
+        ]
+      }
+    }
+  ]
+}

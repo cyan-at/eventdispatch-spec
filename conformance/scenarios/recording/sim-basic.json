@@ -1,0 +1,71 @@
+{
+  "id": "recording/sim-basic",
+  "profile": "recording",
+  "description": "Recording events get a record each, in completion order, with the sim clock fields.",
+  "spec": "recording.md#records",
+  "dispatch": "sim-recording",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxRec",
+          "a",
+          2,
+          "DONE",
+          true
+        ],
+        [
+          "FxRec",
+          "b",
+          1,
+          "DONE",
+          false
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "records": {
+        "equals": [
+          {
+            "event_id": 1,
+            "event": "FxRec",
+            "args": [
+              "b",
+              1,
+              "DONE",
+              false
+            ],
+            "started_at": 0,
+            "t": 1,
+            "duration": 1,
+            "wake": false,
+            "outcome": "DONE",
+            "$absent": [
+              "actual_duration"
+            ]
+          },
+          {
+            "event_id": 0,
+            "event": "FxRec",
+            "args": [
+              "a",
+              2,
+              "DONE",
+              true
+            ],
+            "started_at": 0,
+            "t": 2,
+            "duration": 2,
+            "wake": true,
+            "outcome": "DONE"
+          }
+        ]
+      }
+    }
+  ]
+}

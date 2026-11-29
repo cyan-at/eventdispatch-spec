@@ -1,0 +1,39 @@
+{
+  "id": "timed/timerwait",
+  "profile": "timed",
+  "description": "TimerWait waits its duration on its own thread, then enqueues its pending item.",
+  "spec": "timed.md#timerwait",
+  "dispatch": "queue",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "TimerWait",
+          0.05,
+          "k",
+          "FxLog",
+          "x"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "dispatch",
+            "x"
+          ],
+          [
+            "finish",
+            "x"
+          ]
+        ]
+      }
+    }
+  ]
+}

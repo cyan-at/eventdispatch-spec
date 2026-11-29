@@ -1,0 +1,21 @@
+{
+  "id": "cs/unit-duplicate-right",
+  "profile": "cs",
+  "description": "A right identifier may be waiting only once at a time.",
+  "spec": "cs.md#composite-semaphore",
+  "unit": "composite_semaphore",
+  "keys": [
+    "a"
+  ],
+  "steps": [
+    {
+      "op": "acquire",
+      "id": "r1"
+    },
+    {
+      "op": "acquire",
+      "id": "r1",
+      "expect_error": true
+    }
+  ]
+}

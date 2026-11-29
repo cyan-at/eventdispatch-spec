@@ -1,0 +1,38 @@
+{
+  "id": "cs/unit-unknown-left",
+  "profile": "cs",
+  "description": "Releasing a key that is not a left does nothing.",
+  "spec": "cs.md#composite-semaphore",
+  "unit": "composite_semaphore",
+  "keys": [
+    "a"
+  ],
+  "steps": [
+    {
+      "op": "acquire",
+      "id": "r1"
+    },
+    {
+      "op": "release",
+      "key": "z",
+      "status": null
+    },
+    {
+      "op": "expect",
+      "waiting": [
+        "r1"
+      ]
+    },
+    {
+      "op": "release",
+      "key": "a",
+      "status": null
+    },
+    {
+      "op": "expect",
+      "released": [
+        "r1"
+      ]
+    }
+  ]
+}

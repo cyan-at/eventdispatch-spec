@@ -1,0 +1,78 @@
+{
+  "id": "cs/basic",
+  "profile": "cs",
+  "description": "A CSWait enqueues its pending item once every left has been released.",
+  "spec": "cs.md#cswait",
+  "dispatch": "cs",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSWait",
+          "a,b",
+          "r1",
+          "FxLog",
+          "x"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSRelease",
+          "a",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "absent": [
+          [
+            "dispatch",
+            "x"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSRelease",
+          "b",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "dispatch",
+            "x"
+          ],
+          [
+            "finish",
+            "x"
+          ]
+        ]
+      }
+    }
+  ]
+}

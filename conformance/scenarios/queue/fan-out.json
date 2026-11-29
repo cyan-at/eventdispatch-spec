@@ -1,0 +1,77 @@
+{
+  "id": "queue/fan-out",
+  "profile": "queue",
+  "description": "A finish may enqueue several items; they run concurrently, each after the finish that enqueued it.",
+  "spec": "core.md#lifecycle",
+  "dispatch": "queue",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxThen",
+          "a",
+          [
+            "FxLog",
+            "b"
+          ],
+          [
+            "FxLog",
+            "c"
+          ]
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "length": 6,
+        "order": [
+          [
+            [
+              "finish",
+              "a"
+            ],
+            [
+              "dispatch",
+              "b"
+            ]
+          ],
+          [
+            [
+              "finish",
+              "a"
+            ],
+            [
+              "dispatch",
+              "c"
+            ]
+          ],
+          [
+            [
+              "dispatch",
+              "b"
+            ],
+            [
+              "finish",
+              "b"
+            ]
+          ],
+          [
+            [
+              "dispatch",
+              "c"
+            ],
+            [
+              "finish",
+              "c"
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

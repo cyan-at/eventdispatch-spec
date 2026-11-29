@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cyan-at/eventdispatch-spec/schemas/scenario.schema.json",
+  "title": "eventdispatch conformance scenario",
+  "type": "object",
+  "required": [
+    "id",
+    "profile",
+    "description",
+    "spec",
+    "steps"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "profile": {
+      "enum": [
+        "queue",
+        "cs",
+        "timed",
+        "sim",
+        "recording"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "spec": {
+      "type": "string",
+      "description": "the spec section this scenario checks"
+    },
+    "dispatch": {
+      "enum": [
+        "queue",
+        "cs",
+        "sim",
+        "sim-recording",
+        "wall-recording"
+      ]
+    },
+    "unit": {
+      "enum": [
+        "composite_semaphore"
+      ]
+    },
+    "keys": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "divergences": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "implementation -> why it is expected to fail"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "op"
+        ],
+        "properties": {
+          "op": {
+            "enum": [
+              "inject",
+              "settle",
+              "release_latch",
+              "switch",
+              "clear_cs_waits",
+              "cancel",
+              "expect",
+              "acquire",
+              "release",
+              "add_left",
+              "clear_left",
+              "forget",
+              "repeat"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "dispatch"
+      ]
+    },
+    {
+      "required": [
+        "unit",
+        "keys"
+      ]
+    }
+  ],
+  "$defs": {
+    "trace_expectation": {
+      "type": "object",
+      "properties": {
+        "equals": {
+          "type": "array",
+          "items": {
+            "type": "array"
+          }
+        },
+        "contains": {
+          "type": "array",
+          "items": {
+            "type": "array"
+          }
+        },
+        "absent": {
+          "type": "array",
+          "items": {
+            "type": "array"
+          }
+        },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "length": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "records_expectation": {
+      "type": "object",
+      "properties": {
+        "equals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "subset match; $present / $absent list field names"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

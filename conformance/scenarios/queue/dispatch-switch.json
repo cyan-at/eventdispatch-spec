@@ -1,0 +1,89 @@
+{
+  "id": "queue/dispatch-switch",
+  "profile": "queue",
+  "description": "With the dispatch switch off, items are not dispatched (and are dropped); turning it back on resumes dispatch.",
+  "spec": "core.md#dispatch-switch",
+  "dispatch": "queue",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxSwitchOff",
+          "s"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxLog",
+          "a"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "absent": [
+          [
+            "dispatch",
+            "a"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "switch",
+      "on": true
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxLog",
+          "b"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "contains": [
+          [
+            "dispatch",
+            "s"
+          ],
+          [
+            "finish",
+            "s"
+          ],
+          [
+            "dispatch",
+            "b"
+          ],
+          [
+            "finish",
+            "b"
+          ]
+        ],
+        "absent": [
+          [
+            "dispatch",
+            "a"
+          ]
+        ]
+      }
+    }
+  ]
+}

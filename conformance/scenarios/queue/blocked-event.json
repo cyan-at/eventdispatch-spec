@@ -1,0 +1,65 @@
+{
+  "id": "queue/blocked-event",
+  "profile": "queue",
+  "description": "An event blocked in dispatch does not block other events; its finish runs when it unblocks.",
+  "spec": "core.md#lifecycle",
+  "dispatch": "queue",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxLatch",
+          "a",
+          "k"
+        ],
+        [
+          "FxLog",
+          "b"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "contains": [
+          [
+            "dispatch",
+            "a"
+          ],
+          [
+            "finish",
+            "b"
+          ]
+        ],
+        "absent": [
+          [
+            "finish",
+            "a"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "release_latch",
+      "key": "k"
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "contains": [
+          [
+            "finish",
+            "a"
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "sim/zero-duration",
+  "profile": "sim",
+  "description": "A zero duration completes at the current time.",
+  "spec": "sim.md#quotes",
+  "dispatch": "sim",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxSim",
+          "a",
+          0
+        ],
+        [
+          "FxSim",
+          "b",
+          1
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "finish",
+            "a",
+            0
+          ],
+          [
+            "finish",
+            "b",
+            1
+          ]
+        ]
+      }
+    }
+  ]
+}

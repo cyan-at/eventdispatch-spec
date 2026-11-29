@@ -1,0 +1,49 @@
+{
+  "id": "cs/unit-rollover",
+  "profile": "cs",
+  "description": "Rounds keep working past the counter's rollover (100 in the reference).",
+  "spec": "cs.md#composite-semaphore",
+  "unit": "composite_semaphore",
+  "keys": [
+    "a",
+    "b"
+  ],
+  "steps": [
+    {
+      "op": "repeat",
+      "n": 205,
+      "steps": [
+        {
+          "op": "acquire",
+          "id": "r"
+        },
+        {
+          "op": "release",
+          "key": "a",
+          "status": null
+        },
+        {
+          "op": "expect",
+          "waiting": [
+            "r"
+          ]
+        },
+        {
+          "op": "release",
+          "key": "b",
+          "status": null
+        },
+        {
+          "op": "expect",
+          "released": [
+            "r"
+          ]
+        },
+        {
+          "op": "forget",
+          "id": "r"
+        }
+      ]
+    }
+  ]
+}

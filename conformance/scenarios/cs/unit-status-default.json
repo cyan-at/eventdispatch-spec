@@ -1,0 +1,28 @@
+{
+  "id": "cs/unit-status-default",
+  "profile": "cs",
+  "description": "With no identifier, the status is 1.",
+  "spec": "cs.md#composite-semaphore",
+  "unit": "composite_semaphore",
+  "keys": [
+    "a"
+  ],
+  "steps": [
+    {
+      "op": "acquire",
+      "id": "r1"
+    },
+    {
+      "op": "release",
+      "key": "a",
+      "status": null
+    },
+    {
+      "op": "expect",
+      "released": [
+        "r1"
+      ],
+      "status": 1
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "recording/not-recorded",
+  "profile": "recording",
+  "description": "Events that do not opt in are never recorded.",
+  "spec": "recording.md#records",
+  "dispatch": "sim-recording",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxSim",
+          "x",
+          1
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "finish",
+            "x",
+            1
+          ]
+        ]
+      },
+      "records": {
+        "equals": []
+      }
+    }
+  ]
+}

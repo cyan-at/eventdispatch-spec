@@ -1,0 +1,95 @@
+{
+  "id": "cs/after-round",
+  "profile": "cs",
+  "description": "After a round fires, its CSWait is gone: a new CSWait on the same lefts needs a new round.",
+  "spec": "cs.md#cswait",
+  "dispatch": "cs",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSWait",
+          "a",
+          "r1",
+          "FxLog",
+          "x"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSRelease",
+          "a",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSWait",
+          "a",
+          "r2",
+          "FxLog",
+          "y"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "contains": [
+          [
+            "finish",
+            "x"
+          ]
+        ],
+        "absent": [
+          [
+            "dispatch",
+            "y"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSRelease",
+          "a",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "contains": [
+          [
+            "finish",
+            "y"
+          ]
+        ]
+      }
+    }
+  ]
+}

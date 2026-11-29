@@ -1,0 +1,39 @@
+{
+  "id": "sim/invalid-quote",
+  "profile": "sim",
+  "description": "A negative (or missing) quote fails the item; it is skipped.",
+  "spec": "sim.md#quotes",
+  "dispatch": "sim",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxSim",
+          "a",
+          -1
+        ],
+        [
+          "FxSim",
+          "b",
+          1
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "finish",
+            "b",
+            1
+          ]
+        ]
+      }
+    }
+  ]
+}

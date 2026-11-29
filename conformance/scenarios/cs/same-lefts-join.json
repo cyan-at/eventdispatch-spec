@@ -1,0 +1,69 @@
+{
+  "id": "cs/same-lefts-join",
+  "profile": "cs",
+  "description": "A CSWait with exactly the lefts of a live CSWait joins it: one round releases both.",
+  "spec": "cs.md#cswait",
+  "dispatch": "cs",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSWait",
+          "a,b",
+          "r1",
+          "FxLog",
+          "x"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSWait",
+          "a,b",
+          "r2",
+          "FxLog",
+          "y"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSRelease",
+          "a,b",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "length": 4,
+        "contains": [
+          [
+            "finish",
+            "x"
+          ],
+          [
+            "finish",
+            "y"
+          ]
+        ]
+      }
+    }
+  ]
+}

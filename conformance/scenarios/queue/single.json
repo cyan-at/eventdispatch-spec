@@ -1,0 +1,36 @@
+{
+  "id": "queue/single",
+  "profile": "queue",
+  "description": "One queue item is looked up by name, constructed, dispatched, then finished.",
+  "spec": "queue.md#drain",
+  "dispatch": "queue",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxLog",
+          "a"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "dispatch",
+            "a"
+          ],
+          [
+            "finish",
+            "a"
+          ]
+        ]
+      }
+    }
+  ]
+}

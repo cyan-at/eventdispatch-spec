@@ -1,0 +1,34 @@
+{
+  "id": "cs/unit-status",
+  "profile": "cs",
+  "description": "The identifier passed to the release that completes the round is written to every right's status.",
+  "spec": "cs.md#composite-semaphore",
+  "unit": "composite_semaphore",
+  "keys": [
+    "a",
+    "b"
+  ],
+  "steps": [
+    {
+      "op": "acquire",
+      "id": "r1"
+    },
+    {
+      "op": "release",
+      "key": "a",
+      "status": "first"
+    },
+    {
+      "op": "release",
+      "key": "b",
+      "status": "last"
+    },
+    {
+      "op": "expect",
+      "released": [
+        "r1"
+      ],
+      "status": "last"
+    }
+  ]
+}

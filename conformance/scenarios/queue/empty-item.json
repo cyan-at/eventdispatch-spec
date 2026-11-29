@@ -1,0 +1,37 @@
+{
+  "id": "queue/empty-item",
+  "profile": "queue",
+  "description": "An empty item is skipped.",
+  "spec": "queue.md#failed-items",
+  "dispatch": "queue",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [],
+        [
+          "FxLog",
+          "a"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "dispatch",
+            "a"
+          ],
+          [
+            "finish",
+            "a"
+          ]
+        ]
+      }
+    }
+  ]
+}

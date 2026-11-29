@@ -1,0 +1,43 @@
+{
+  "id": "cs/plain-queue-ignores-cs",
+  "profile": "cs",
+  "description": "CS items work on any queue dispatch with the cs registry; the plain queue dispatch has none, so a CSWait there fails and is skipped.",
+  "spec": "queue.md#cs-gate",
+  "dispatch": "queue",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSWait",
+          "a",
+          "r1",
+          "FxLog",
+          "x"
+        ],
+        [
+          "FxLog",
+          "z"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "dispatch",
+            "z"
+          ],
+          [
+            "finish",
+            "z"
+          ]
+        ]
+      }
+    }
+  ]
+}

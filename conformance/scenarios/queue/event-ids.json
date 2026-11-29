@@ -1,0 +1,52 @@
+{
+  "id": "queue/event-ids",
+  "profile": "queue",
+  "description": "Event ids are reserved in drain order, starting at 0.",
+  "spec": "queue.md#event-ids",
+  "dispatch": "queue",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxId",
+          "a"
+        ],
+        [
+          "FxId",
+          "b"
+        ],
+        [
+          "FxId",
+          "c"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "length": 3,
+        "contains": [
+          [
+            "id",
+            "a",
+            0
+          ],
+          [
+            "id",
+            "b",
+            1
+          ],
+          [
+            "id",
+            "c",
+            2
+          ]
+        ]
+      }
+    }
+  ]
+}

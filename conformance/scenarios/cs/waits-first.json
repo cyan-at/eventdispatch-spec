@@ -1,0 +1,51 @@
+{
+  "id": "cs/waits-first",
+  "profile": "cs",
+  "description": "Within one drain, CSWaits are dispatched and registered before any other item in the batch, so a CSRelease in the same batch finds them.",
+  "spec": "queue.md#cs-gate",
+  "dispatch": "cs",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSRelease",
+          "a",
+          0,
+          0
+        ],
+        [
+          "CSRelease",
+          "b",
+          0,
+          0
+        ],
+        [
+          "CSWait",
+          "a,b",
+          "r1",
+          "FxLog",
+          "x"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "dispatch",
+            "x"
+          ],
+          [
+            "finish",
+            "x"
+          ]
+        ]
+      }
+    }
+  ]
+}

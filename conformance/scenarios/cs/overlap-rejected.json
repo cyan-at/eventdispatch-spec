@@ -1,0 +1,93 @@
+{
+  "id": "cs/overlap-rejected",
+  "profile": "cs",
+  "description": "A CSWait whose lefts overlap a live CSWait's (but are not identical) is rejected and dropped; the drain continues.",
+  "spec": "queue.md#cs-gate",
+  "dispatch": "cs",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSWait",
+          "a,b",
+          "r1",
+          "FxLog",
+          "x"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSWait",
+          "b,c",
+          "r2",
+          "FxLog",
+          "y"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxLog",
+          "z"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "contains": [
+          [
+            "finish",
+            "z"
+          ]
+        ],
+        "absent": [
+          [
+            "dispatch",
+            "y"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSRelease",
+          "a,b",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "contains": [
+          [
+            "finish",
+            "x"
+          ]
+        ]
+      }
+    }
+  ]
+}

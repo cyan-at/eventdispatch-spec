@@ -1,0 +1,50 @@
+{
+  "id": "sim/cancel",
+  "profile": "sim",
+  "description": "A cancelled pending event never reaches finish.",
+  "spec": "sim.md#cancel",
+  "dispatch": "sim",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxSimCancel",
+          "a",
+          1,
+          1
+        ],
+        [
+          "FxSim",
+          "b",
+          5
+        ],
+        [
+          "FxSim",
+          "c",
+          6
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "finish",
+            "a",
+            1
+          ],
+          [
+            "finish",
+            "c",
+            6
+          ]
+        ]
+      }
+    }
+  ]
+}

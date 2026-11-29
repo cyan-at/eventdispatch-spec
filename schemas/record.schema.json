@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cyan-at/eventdispatch-spec/schemas/record.schema.json",
+  "title": "eventdispatch record",
+  "description": "One completion of a recording event (spec/recording.md#records).",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event",
+    "args",
+    "started_at",
+    "t",
+    "wake",
+    "outcome"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "event": {
+      "type": "string",
+      "description": "registry name"
+    },
+    "args": {
+      "type": "array"
+    },
+    "started_at": {
+      "type": "number"
+    },
+    "t": {
+      "type": "number"
+    },
+    "wake": {
+      "type": "boolean"
+    },
+    "outcome": {
+      "description": "what run_outcome returned, or \"PREEMPTED\""
+    },
+    "duration": {
+      "type": "number",
+      "minimum": 0,
+      "description": "sim clock: the quote"
+    },
+    "actual_duration": {
+      "type": "number",
+      "minimum": 0
+    },
+    "elapsed": {
+      "type": "number",
+      "minimum": 0,
+      "description": "preempted only"
+    },
+    "progress": {
+      "type": "number",
+      "description": "preempted, sim clock, quote > 0"
+    },
+    "notes": {
+      "type": "object",
+      "description": "preempted: on_preempt's notes"
+    },
+    "partial_outcome": {
+      "description": "preempted, wall clock"
+    }
+  },
+  "additionalProperties": true
+}

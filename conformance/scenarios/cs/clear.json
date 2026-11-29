@@ -1,0 +1,55 @@
+{
+  "id": "cs/clear",
+  "profile": "cs",
+  "description": "Clearing CS waits releases them with status -1: their finish enqueues nothing.",
+  "spec": "cs.md#clear",
+  "dispatch": "cs",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSWait",
+          "a",
+          "r1",
+          "FxLog",
+          "x"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "clear_cs_waits"
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSRelease",
+          "a",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "absent": [
+          [
+            "dispatch",
+            "x"
+          ]
+        ]
+      }
+    }
+  ]
+}

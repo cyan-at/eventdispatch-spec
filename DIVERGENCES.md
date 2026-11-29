@@ -1,0 +1,67 @@
+# Divergences
+
+Where an implementation departs from the specification. Each entry
+says what the specification requires, what the implementation does,
+and whether a scenario checks it.
+
+## python-eventdispatch 0.3.1
+
+### Overlap
+
+*Spec:* [queue.md#cs-gate](spec/queue.md#cs-gate) — a rejected CSWait
+is dropped and MUST NOT be waited for.
+
+*0.3.1:* `CSBQCVED._dispatch_cs_waits` adds every CSWait's identifier
+to the expected set, including rejected ones. When a batch holds an
+accepted CSWait and a rejected one, the blocking `prior_cb` waits for
+the rejected identifier, which never registers: the drain blocks
+forever, holding the queue lock. A batch with only rejected CSWaits
+is unaffected (the wait is skipped). `SimClockCSBQCVED` already
+excludes rejected identifiers.
+
+*Scenario:* `cs/overlap-rejected-mixed` (expected failure).
+
+### Registry lock
+
+*Spec:* [cs.md#cswait](spec/cs.md#cswait) — a CSWait's registry check
+and registration are one atomic step.
+
+*0.3.1:* `with a and b:` acquires only `b` (Python's `and` returns its
+second operand), so `CSWait.dispatch`, `CSWait.cleanup` and
+`_dispatch_cs_waits` hold `cs_cv_l` but not `cs_registry_l`, while
+`CSRelease.dispatch` reads the registry under `cs_registry_l` only.
+A CSRelease can read the registry while a CSWait modifies it.
+
+*Scenario:* none (a race; not reliably observable).
+
+### Record event name
+
+*Spec:* [recording.md#records](spec/recording.md#records) — `event` is
+the registry name.
+
+*0.3.1:* `event` is the class name (`type(event).__name__`). They are
+the same whenever an event is registered under its class name, as
+every fixture is.
+
+*Scenario:* none.
+
+### Engine detection
+
+*Spec:* [sim.md#world-stepping](spec/sim.md#world-stepping) — "an
+engine is attached" is an explicit property.
+
+*0.3.1:* detected by comparing `step_world` with the base method.
+Equivalent in behavior.
+
+*Scenario:* none.
+
+### Gate wait backstop
+
+*Spec:* [overview.md](spec/overview.md#the-rule-clockless) — no
+timeouts in the framework.
+
+*0.3.1:* `SimClockCSBQCVED.run` waits on `cs_cv` with a 0.1 s timeout
+when the CS gate is closed and nothing is scheduled, as a backstop
+for shutdown. It changes no outcome.
+
+*Scenario:* none.

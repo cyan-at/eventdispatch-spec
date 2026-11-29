@@ -1,0 +1,60 @@
+{
+  "id": "queue/chain",
+  "profile": "queue",
+  "description": "A finish enqueues the next item; order is causal.",
+  "spec": "core.md#lifecycle",
+  "dispatch": "queue",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxThen",
+          "a",
+          [
+            "FxThen",
+            "b",
+            [
+              "FxLog",
+              "c"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "dispatch",
+            "a"
+          ],
+          [
+            "finish",
+            "a"
+          ],
+          [
+            "dispatch",
+            "b"
+          ],
+          [
+            "finish",
+            "b"
+          ],
+          [
+            "dispatch",
+            "c"
+          ],
+          [
+            "finish",
+            "c"
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "cs/unit-idempotent",
+  "profile": "cs",
+  "description": "A second release of the same left in one round does not count.",
+  "spec": "cs.md#composite-semaphore",
+  "unit": "composite_semaphore",
+  "keys": [
+    "a",
+    "b"
+  ],
+  "steps": [
+    {
+      "op": "acquire",
+      "id": "r1"
+    },
+    {
+      "op": "release",
+      "key": "a",
+      "status": null
+    },
+    {
+      "op": "release",
+      "key": "a",
+      "status": null
+    },
+    {
+      "op": "expect",
+      "waiting": [
+        "r1"
+      ]
+    },
+    {
+      "op": "release",
+      "key": "b",
+      "status": null
+    },
+    {
+      "op": "expect",
+      "released": [
+        "r1"
+      ]
+    }
+  ]
+}

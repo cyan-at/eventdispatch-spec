@@ -1,0 +1,40 @@
+{
+  "id": "queue/unknown-name",
+  "profile": "queue",
+  "description": "An item whose name is not registered is skipped; the rest of the batch still runs.",
+  "spec": "queue.md#failed-items",
+  "dispatch": "queue",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "NoSuchEvent",
+          1
+        ],
+        [
+          "FxLog",
+          "a"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "dispatch",
+            "a"
+          ],
+          [
+            "finish",
+            "a"
+          ]
+        ]
+      }
+    }
+  ]
+}

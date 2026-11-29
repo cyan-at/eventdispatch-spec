@@ -1,0 +1,44 @@
+{
+  "id": "sim/duration-order",
+  "profile": "sim",
+  "description": "Completions fire in order of completion time, not enqueue order; the clock jumps to each completion.",
+  "spec": "sim.md#ordering",
+  "dispatch": "sim",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxSim",
+          "a",
+          2
+        ],
+        [
+          "FxSim",
+          "b",
+          1
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "finish",
+            "b",
+            1
+          ],
+          [
+            "finish",
+            "a",
+            2
+          ]
+        ]
+      }
+    }
+  ]
+}
