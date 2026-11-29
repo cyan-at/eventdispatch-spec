@@ -13,7 +13,11 @@
   finish or run_outcome never stops the dispatch. Cancelling an id
   that is not scheduled does nothing. Fixtures `FxFinishFail`,
   `FxSimFinishFail`, `FxRecFail`; scenarios `queue/finish-error`,
-  `sim/finish-error`, `recording/outcome-error` (52 in all).
+  `sim/finish-error`, `recording/outcome-error`.
+- CS rounds: the cut point (a right that acquires before a round
+  completes is released by it), and a released right is forgotten and
+  may acquire again; rights SHOULD be taken in O(1). Scenario
+  `cs/unit-reacquire` (53 in all).
 
 ## v0.1.0 (2026-11-28)
 

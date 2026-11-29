@@ -1,0 +1,50 @@
+{
+  "id": "cs/unit-reacquire",
+  "profile": "cs",
+  "description": "A released right is forgotten: the same identifier may acquire again for the next round.",
+  "spec": "cs.md#rounds",
+  "unit": "composite_semaphore",
+  "keys": [
+    "a"
+  ],
+  "steps": [
+    {
+      "op": "acquire",
+      "id": "r1"
+    },
+    {
+      "op": "release",
+      "key": "a",
+      "status": "first"
+    },
+    {
+      "op": "expect",
+      "released": [
+        "r1"
+      ],
+      "status": "first"
+    },
+    {
+      "op": "acquire",
+      "id": "r1"
+    },
+    {
+      "op": "expect",
+      "waiting": [
+        "r1"
+      ]
+    },
+    {
+      "op": "release",
+      "key": "a",
+      "status": "second"
+    },
+    {
+      "op": "expect",
+      "released": [
+        "r1"
+      ],
+      "status": "second"
+    }
+  ]
+}

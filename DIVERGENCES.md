@@ -118,3 +118,20 @@ silently dropped.
 *Scenario:* none (needs the ids to wrap); the reference's unit tests
 force the wrap.
 
+### Rights during a completing round
+
+*Spec:* [cs.md#rounds](spec/cs.md#rounds) — the cut point; a released
+right is forgotten.
+
+*0.3.1 (fixed in 0.3.2):* a completing round iterated the dict of
+rights under `left_lock` while `acquire` inserted into it under
+`right_lock`: a right acquiring at that moment raised "dictionary
+changed size during iteration" partway through the release, leaving
+the semaphore wedged mid-round. Released rights were never removed,
+so every round re-released every past right, and a released
+identifier could not acquire again ("right identifier already
+exists").
+
+*Scenario:* `cs/unit-reacquire`; the reference's unit tests include a
+stress test for the race.
+

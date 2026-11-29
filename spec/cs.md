@@ -31,6 +31,13 @@ Behavior:
 - When a round completes, every waiting right is released, and each
   right's status is set to the status of the release that completed
   the round (1 if that release gave none). Then a new round begins.
+- **The cut point:** a right that acquires before a round completes
+  is released by it; a right that acquires after waits for the next
+  round. A released right is forgotten, so the same identifier may
+  acquire again. Implementations SHOULD take a round's rights in O(1)
+  (swap the set of waiting rights for an empty one, under its lock),
+  never iterate a set of rights that acquire may be changing, and
+  never re-release rights from earlier rounds.
 - Lefts MAY be added or cleared **between** rounds; the next round
   uses the new set. Changing the lefts in the middle of a round is
   undefined.
