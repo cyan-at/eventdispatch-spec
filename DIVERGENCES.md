@@ -135,3 +135,17 @@ exists").
 *Scenario:* `cs/unit-reacquire`; the reference's unit tests include a
 stress test for the race.
 
+### Cancel from another thread
+
+*Spec:* [sim.md#cancel](spec/sim.md#cancel) — taking an event to fire
+and cancelling it are atomic with respect to each other.
+
+*0.3.1 (fixed in 0.3.2):* `cancel` changed the pending map without a
+lock while the driver popped the heap and then the map. A cancel in
+between made the driver's map pop raise `KeyError`, killing it. On
+the recording sim, a cancel racing the completion could write a
+PREEMPTED record for an event that then fired.
+
+*Scenario:* none (a race); the reference's unit tests force the
+interleaving.
+

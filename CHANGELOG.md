@@ -18,6 +18,8 @@
   completes is released by it), and a released right is forgotten and
   may acquire again; rights SHOULD be taken in O(1). Scenario
   `cs/unit-reacquire` (53 in all).
+- Sim cancel MAY come from any thread; taking an event to fire and
+  cancelling it are atomic with respect to each other.
 
 ## v0.1.0 (2026-11-28)
 

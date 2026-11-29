@@ -51,6 +51,12 @@ Cancelling an id that is not scheduled — already fired, already
 cancelled, or never used — MUST do nothing. In particular it MUST
 NOT affect a later event that is given the same id after ids wrap.
 
+`cancel` MAY be called from any thread or task (a carrier's `control`
+channel delivers cancels from outside the driver). Taking an event to
+fire and cancelling it MUST be atomic with respect to each other: a
+cancel lands either before (the event never fires) or after (it is a
+no-op, and on a recording dispatch no PREEMPTED record is written).
+
 ## World stepping
 
 Before each completion fires, the dispatch steps the world from the
