@@ -31,6 +31,13 @@ Behavior:
 - When a round completes, every waiting right is released, and each
   right's status is set to the status of the release that completed
   the round (1 if that release gave none). Then a new round begins.
+- **The cut point:** a right that acquires before a round completes
+  is released by it; a right that acquires after waits for the next
+  round. A released right is forgotten, so the same identifier may
+  acquire again. Implementations SHOULD take a round's rights in O(1)
+  (swap the set of waiting rights for an empty one, under its lock),
+  never iterate a set of rights that acquire may be changing, and
+  never re-release rights from earlier rounds.
 - Lefts MAY be added or cleared **between** rounds; the next round
   uses the new set. Changing the lefts in the middle of a round is
   undefined.
@@ -62,16 +69,21 @@ Dispatch:
    Otherwise create a semaphore over the lefts and register it under
    the identifier and each left. The check and the registration are
    one atomic step.
-2. Signal that the identifier has registered (this is what the
-   [CS gate](queue.md#cs-gate) waits for).
-3. Acquire the semaphore with `requester`, blocking until a round
-   completes.
+2. Acquire the semaphore with `requester`, blocking until a round
+   completes. Once the right is registered with the semaphore — and
+   before blocking — signal that this CSWait is waiting (this is what
+   the [CS gate](queue.md#cs-gate) waits for). If dispatch fails before
+   that, signal anyway: the gate must never wait for it.
 
 Finish:
 
-1. Remove the semaphore's registration (the identifier and each
-   left). After a round fires, a new CSWait on the same lefts creates
-   a new semaphore and needs a new round.
+1. Give back its share of the semaphore. **The last CSWait using a
+   semaphore** removes its registration (the identifier, and each
+   left that still points at it); while another CSWait still uses it
+   — one that joined after this CSWait's round fired — the
+   registration stays, so CSReleases still reach it. Once removed, a
+   new CSWait on the same lefts creates a new semaphore and needs a
+   new round.
 2. If the status is -1 (see [clear](#clear)), do nothing more.
 3. Otherwise enqueue the pending item.
 

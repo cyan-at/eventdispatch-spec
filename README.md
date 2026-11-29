@@ -5,8 +5,8 @@ eventdispatch: Events constructed from serialized queue items,
 dispatched concurrently, and finished — where only an event's finish
 decides what happens next.
 
-**Version: v0.1** · Reference implementation:
-[python-eventdispatch](https://github.com/cyan-at/python-eventdispatch) 0.3.1
+**Version: v0.3** · Reference implementation:
+[python-eventdispatch](https://github.com/cyan-at/python-eventdispatch) 0.3.2
 
 ## Contents
 
@@ -30,7 +30,7 @@ decides what happens next.
 
 | Language | Repository | Claims |
 |---|---|---|
-| Python | [python-eventdispatch](https://github.com/cyan-at/python-eventdispatch) | v0.1: base, timed, sim, recording (1 divergence) |
+| Python | [python-eventdispatch](https://github.com/cyan-at/python-eventdispatch) | v0.3: base, timed, sim, recording |
 | Go | [go-eventdispatch](https://github.com/cyan-at/go-eventdispatch) | in progress |
 | Kotlin | [kotlin-eventdispatch](https://github.com/cyan-at/kotlin-eventdispatch) | planned |
 | TypeScript | [typescript-eventdispatch](https://github.com/cyan-at/typescript-eventdispatch) | planned |
@@ -39,8 +39,15 @@ decides what happens next.
 ## Checking the reference
 
 ```bash
-pip install "eventdispatch>=0.3.1"
+pip install "eventdispatch>=0.3.2"
 python3 tools/check_python.py
+```
+
+Stress mode (random delays at every thread hand-off, see
+[conformance/README.md](conformance/README.md#stress-mode)):
+
+```bash
+python3 tools/check_python.py --stress 10 --seed 1
 ```
 
 ## Using the suite from an implementation

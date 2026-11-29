@@ -1,0 +1,47 @@
+{
+  "id": "recording/outcome-error",
+  "profile": "recording",
+  "description": "If run_outcome fails, no record is written and the dispatch carries on.",
+  "spec": "recording.md#recording-protocol",
+  "dispatch": "sim-recording",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxRecFail",
+          "a",
+          1
+        ],
+        [
+          "FxRec",
+          "b",
+          2,
+          "DONE",
+          true
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "records": {
+        "equals": [
+          {
+            "event": "FxRec",
+            "args": [
+              "b",
+              2,
+              "DONE",
+              true
+            ],
+            "outcome": "DONE",
+            "t": 2
+          }
+        ]
+      }
+    }
+  ]
+}

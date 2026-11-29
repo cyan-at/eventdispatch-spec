@@ -1,0 +1,62 @@
+{
+  "id": "sim/finish-error",
+  "profile": "sim",
+  "description": "If a finish fails on the sim clock, the driver carries on firing completions.",
+  "spec": "core.md#errors",
+  "dispatch": "sim",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxSimFinishFail",
+          "a",
+          1
+        ],
+        [
+          "FxSim",
+          "b",
+          2
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxSim",
+          "c",
+          1
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "finish",
+            "a",
+            1
+          ],
+          [
+            "finish",
+            "b",
+            2
+          ],
+          [
+            "finish",
+            "c",
+            3
+          ]
+        ]
+      }
+    }
+  ]
+}

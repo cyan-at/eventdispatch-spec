@@ -32,6 +32,9 @@ A recording event provides:
 - **actual_duration** (optional) → set by run_outcome when the
   outcome took less than the quote.
 
+If run_outcome fails, no record is written; the event is released
+and the dispatch carries on ([core.md#errors](core.md#errors)).
+
 The event does not write its record: the recording dispatch does. A
 recording event's finish is not part of the protocol; on a dispatch
 that does not record, its finish runs run_outcome and records

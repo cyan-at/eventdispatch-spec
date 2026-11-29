@@ -33,10 +33,17 @@ When finish returns, the event's id is released
 
 ## Errors
 
-If an event's dispatch fails (raises, returns an error), its finish
-MUST NOT be called. Other events are unaffected. The failure SHOULD
-be logged. Events are expected to handle their own errors inside
-dispatch.
+Events are expected to handle their own errors. When one escapes:
+
+- **Dispatch fails** (raises, returns an error): finish MUST NOT be
+  called, and the event MUST still be **released** — it stops being
+  live, and its id is released — exactly as if finish had run.
+- **Finish fails**: the event MUST still be released, and the
+  dispatch MUST carry on dispatching and finishing other events.
+  Whatever finish enqueued before it failed stays enqueued.
+
+Either way the failure SHOULD be logged, and other events are
+unaffected. A failing event never stops a dispatch.
 
 ## Dispatch switch
 
@@ -67,4 +74,4 @@ uses them ([queue.md](queue.md#blackboard-keys),
 belongs to the application.
 
 *Reference:* the Python `Blackboard` also offers per-key watches
-(`register_payload` / `release_cv`); they are not part of v0.1.
+(`register_payload` / `release_cv`); they are not part of v0.3.
