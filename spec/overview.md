@@ -1,4 +1,4 @@
-# eventdispatch specification v0.1 — overview
+# eventdispatch specification v0.3 — overview
 
 eventdispatch is a framework for running work as **Events**. An
 Event is constructed from a serialized queue item, dispatched, and
@@ -40,7 +40,7 @@ passes **base**. It may claim any optional profile whose scenarios
 it also passes. `recording` scenarios use the sim clock and the wall
 clock; an implementation that claims `recording` claims `sim` too.
 
-The [carrier](carrier.md) document is informative in v0.1: it fixes
+The [carrier](carrier.md) document is informative in v0.3: it fixes
 the wire encoding of queue items and records, and names the channels
 a carrier moves them on, without conformance scenarios.
 
@@ -64,6 +64,17 @@ orientation; it is not a requirement.
 
 ## Versioning
 
-The specification is versioned on its own (this is v0.1). An
-implementation states which specification version and which profiles
-it implements, e.g. "eventdispatch spec v0.1: base, sim".
+This is specification **v0.3**. Implementations match its major and
+minor version; patch versions are independent.
+
+- An implementation versioned **0.3.x** implements spec 0.3 —
+  python-eventdispatch 0.3.2, go-eventdispatch 0.3.0, and so on. Each
+  releases its own patches (bug fixes) without a spec change.
+- A spec change that implementations must follow — a new or changed
+  rule — bumps the minor version (0.4.0), and implementations that
+  adopt it release 0.4.x.
+- A spec patch (0.3.1) only clarifies wording or adds scenarios for
+  rules that already exist; implementations need no new release.
+
+An implementation states the profiles it implements with the version,
+e.g. "eventdispatch spec v0.3: base, sim".

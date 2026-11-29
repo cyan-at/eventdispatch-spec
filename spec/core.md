@@ -74,4 +74,4 @@ uses them ([queue.md](queue.md#blackboard-keys),
 belongs to the application.
 
 *Reference:* the Python `Blackboard` also offers per-key watches
-(`register_payload` / `release_cv`); they are not part of v0.1.
+(`register_payload` / `release_cv`); they are not part of v0.3.

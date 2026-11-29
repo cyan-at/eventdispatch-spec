@@ -1,10 +1,10 @@
-# Carriers (informative in v0.1)
+# Carriers (informative in v0.3)
 
 eventdispatch is agnostic to the **carrier**: whatever moves queue
 items and records between processes (ROS 2, Redis, MQTT, NATS,
 WebSocket, an in-process channel). This document fixes what crosses a
 carrier, so implementations in different languages interoperate. It
-has no conformance scenarios in v0.1.
+has no conformance scenarios in v0.3.
 
 ## Encoding
 

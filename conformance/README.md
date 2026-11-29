@@ -115,4 +115,4 @@ unexpected pass, so the entry is removed once fixed.
 An implementation claims a profile when every scenario of it passes
 (or is a listed divergence of that implementation). `base` is the
 `queue` and `cs` scenarios together. State the claim with the spec
-version: "eventdispatch spec v0.1: base, sim, recording".
+version: "eventdispatch spec v0.3: base, sim, recording".
