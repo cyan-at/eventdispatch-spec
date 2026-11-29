@@ -1,7 +1,7 @@
 {
   "id": "cs/overlap-in-batch",
   "profile": "cs",
-  "description": "Of two CSWaits in one batch whose lefts overlap, the later one is rejected; the earlier one is unaffected.",
+  "description": "Of two CSWaits in one batch whose lefts overlap, the later one is rejected and registers nothing: the earlier one is unaffected, and the rejected one's lefts stay free.",
   "spec": "queue.md#cs-gate",
   "dispatch": "cs",
   "steps": [
@@ -62,6 +62,52 @@
           [
             "finish",
             "x"
+          ]
+        ],
+        "absent": [
+          [
+            "dispatch",
+            "y"
+          ]
+        ]
+      }
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSWait",
+          "c",
+          "r3",
+          "FxLog",
+          "w"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSRelease",
+          "c",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "contains": [
+          [
+            "finish",
+            "w"
           ]
         ],
         "absent": [
