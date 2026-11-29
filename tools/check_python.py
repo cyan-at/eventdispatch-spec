@@ -122,6 +122,33 @@ class FxSwitchOff(CommonEvent):
         _trace(self.blackboard, ["finish", tag])
 
 
+class FxFinishFail(CommonEvent):
+    def dispatch(self, ed, tag, *items):
+        _trace(self.blackboard, ["dispatch", tag])
+
+    def finish(self, ed, tag, *items):
+        _enqueue(self.blackboard, ed, items)
+        _trace(self.blackboard, ["finish", tag])
+        raise RuntimeError("FxFinishFail: finish error (expected)")
+
+
+class FxSimFinishFail(SimEvent):
+    def dispatch(self, ed, tag, duration):
+        return duration
+
+    def finish(self, ed, tag, duration):
+        _trace(self.blackboard, ["finish", tag, ed.now])
+        raise RuntimeError("FxSimFinishFail: finish error (expected)")
+
+
+class FxRecFail(RecordingEvent):
+    def dispatch(self, ed, tag, duration):
+        return duration
+
+    def run_outcome(self, ed, tag, duration):
+        raise RuntimeError("FxRecFail: run_outcome error (expected)")
+
+
 class FxSim(SimEvent):
     def dispatch(self, ed, tag, duration, *items):
         return duration
@@ -179,6 +206,8 @@ class FxRecWallWait(RecordingEvent):
 FIXTURES = {
     "FxLog": FxLog, "FxThen": FxThen, "FxId": FxId, "FxFail": FxFail,
     "FxLatch": FxLatch, "FxSwitchOff": FxSwitchOff,
+    "FxFinishFail": FxFinishFail, "FxSimFinishFail": FxSimFinishFail,
+    "FxRecFail": FxRecFail,
     "FxSim": FxSim, "FxSimCancel": FxSimCancel,
     "FxRec": FxRec, "FxRecPing": FxRecPing,
     "FxRecWall": FxRecWall, "FxRecWallWait": FxRecWallWait,

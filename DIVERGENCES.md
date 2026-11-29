@@ -91,3 +91,30 @@ the dispatch.
 
 *Scenario:* `cs/empty-item`.
 
+### Failed events
+
+*Spec:* [core.md#errors](spec/core.md#errors) — a failed dispatch
+still releases its event; a failing finish (or run_outcome) never
+stops the dispatch.
+
+*0.3.1 (fixed in 0.3.2):* a dispatch that raised killed its thread
+before the completion callback, so the event stayed in
+`thread_registry` and its id was never released. On the sim clock,
+finish and run_outcome run on the one driver thread, so one that
+raised killed the driver: no later completion ever fired.
+
+*Scenarios:* `sim/finish-error`, `recording/outcome-error`
+(`queue/finish-error` passed on 0.3.1 too).
+
+### Stale cancel
+
+*Spec:* [sim.md#cancel](spec/sim.md#cancel) — cancelling an id that is
+not scheduled does nothing.
+
+*0.3.1 (fixed in 0.3.2):* `cancel` remembered any id, so after ids
+wrapped, the next event given a cancelled-but-finished id was
+silently dropped.
+
+*Scenario:* none (needs the ids to wrap); the reference's unit tests
+force the wrap.
+

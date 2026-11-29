@@ -1,0 +1,69 @@
+{
+  "id": "queue/finish-error",
+  "profile": "queue",
+  "description": "If finish fails, the dispatch carries on; what finish enqueued before failing stays enqueued.",
+  "spec": "core.md#errors",
+  "dispatch": "queue",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxFinishFail",
+          "a",
+          [
+            "FxLog",
+            "b"
+          ]
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxLog",
+          "c"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "length": 6,
+        "contains": [
+          [
+            "finish",
+            "a"
+          ],
+          [
+            "finish",
+            "b"
+          ],
+          [
+            "finish",
+            "c"
+          ]
+        ],
+        "order": [
+          [
+            [
+              "finish",
+              "a"
+            ],
+            [
+              "dispatch",
+              "c"
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

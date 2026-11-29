@@ -8,7 +8,12 @@
   CSWait's in the same batch; CSWaits never overlap. Overlap checks
   SHOULD cost one lookup per left.
 - New scenarios: `cs/overlap-in-batch`, `cs/same-lefts-in-batch`,
-  `cs/empty-item` (49 in all).
+  `cs/empty-item`.
+- Errors: a failed dispatch still releases its event, and a failing
+  finish or run_outcome never stops the dispatch. Cancelling an id
+  that is not scheduled does nothing. Fixtures `FxFinishFail`,
+  `FxSimFinishFail`, `FxRecFail`; scenarios `queue/finish-error`,
+  `sim/finish-error`, `recording/outcome-error` (52 in all).
 
 ## v0.1.0 (2026-11-28)
 

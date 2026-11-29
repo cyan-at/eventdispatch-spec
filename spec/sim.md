@@ -47,6 +47,10 @@ finishes at the same times, in every implementation.
 `cancel(event_id)` removes a scheduled completion. The event never
 reaches finish and leaves no effects.
 
+Cancelling an id that is not scheduled — already fired, already
+cancelled, or never used — MUST do nothing. In particular it MUST
+NOT affect a later event that is given the same id after ids wrap.
+
 ## World stepping
 
 Before each completion fires, the dispatch steps the world from the
