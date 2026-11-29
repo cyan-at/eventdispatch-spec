@@ -1,0 +1,37 @@
+{
+  "id": "cs/empty-item",
+  "profile": "cs",
+  "description": "An empty item on a CS dispatch is skipped like any failed item; the drain continues.",
+  "spec": "queue.md#failed-items",
+  "dispatch": "cs",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [],
+        [
+          "FxLog",
+          "a"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "dispatch",
+            "a"
+          ],
+          [
+            "finish",
+            "a"
+          ]
+        ]
+      }
+    }
+  ]
+}

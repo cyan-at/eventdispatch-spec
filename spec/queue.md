@@ -73,11 +73,19 @@ as its pre-drain hook:
 1. **Partition** the queue. Every `CSWait` item is taken out of the
    queue; the remaining items stay, in order.
 2. For each `CSWait`, in order:
-   - if a live CSWait has **exactly** the same lefts, it is
-     **accepted** (it will join that semaphore);
-   - else if its lefts **overlap** any live CSWait's lefts, it is
-     **rejected**: dropped, never dispatched, and logged;
+   - if a live CSWait, or a CSWait accepted earlier in this batch,
+     has **exactly** the same lefts, it is **accepted** (it will
+     join that semaphore);
+   - else if any of its lefts is held by a live CSWait or by a
+     CSWait accepted earlier in this batch, it is **rejected**:
+     dropped, never dispatched, and logged;
    - else it is **accepted** (it will create a new semaphore).
+
+   **CSWaits never overlap**: two accepted CSWaits share a left only
+   if they have exactly the same lefts. Each check SHOULD cost one
+   lookup per left (a hash set of the lefts held by live CSWaits and
+   of those claimed in this batch), so a batch costs its total number
+   of lefts, whatever the number of live CSWaits.
 3. Dispatch every accepted CSWait.
 4. **Wait until every accepted CSWait has registered** its semaphore.
    A rejected CSWait MUST NOT be waited for.

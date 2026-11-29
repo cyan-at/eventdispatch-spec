@@ -66,3 +66,28 @@ second operand), so `CSWait.dispatch`, `CSWait.cleanup` and
 A CSRelease can read the registry while a CSWait modifies it.
 
 *Scenario:* none (a race; not reliably observable).
+
+### Overlap in batch
+
+*Spec:* [queue.md#cs-gate](spec/queue.md#cs-gate) — a CSWait is
+rejected if its lefts overlap a live CSWait's **or an earlier CSWait's
+in the same batch**.
+
+*0.3.1 (fixed in 0.3.2):* overlap was only checked against the
+registry of live CSWaits. Two overlapping CSWaits in one batch were
+both accepted, and both registered semaphores under their shared
+left.
+
+*Scenario:* `cs/overlap-in-batch`.
+
+### Empty item on a CS dispatch
+
+*Spec:* [queue.md#failed-items](spec/queue.md#failed-items) — an empty
+item is skipped and the drain continues.
+
+*0.3.1 (fixed in 0.3.2):* the CS gate's partition read `instance[0]`
+without a check, so an empty item raised inside the drain and stopped
+the dispatch.
+
+*Scenario:* `cs/empty-item`.
+

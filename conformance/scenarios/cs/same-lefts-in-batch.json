@@ -1,0 +1,61 @@
+{
+  "id": "cs/same-lefts-in-batch",
+  "profile": "cs",
+  "description": "Two CSWaits with exactly the same lefts in one batch share one semaphore: one round releases both.",
+  "spec": "queue.md#cs-gate",
+  "dispatch": "cs",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSWait",
+          "a,b",
+          "r1",
+          "FxLog",
+          "x"
+        ],
+        [
+          "CSWait",
+          "b,a",
+          "r2",
+          "FxLog",
+          "y"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSRelease",
+          "a,b",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "length": 4,
+        "contains": [
+          [
+            "finish",
+            "x"
+          ],
+          [
+            "finish",
+            "y"
+          ]
+        ]
+      }
+    }
+  ]
+}
