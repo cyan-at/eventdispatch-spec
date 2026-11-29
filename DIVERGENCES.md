@@ -149,3 +149,41 @@ PREEMPTED record for an event that then fired.
 *Scenario:* none (a race); the reference's unit tests force the
 interleaving.
 
+### Gate signalled too early
+
+*Spec:* [cs.md#cswait](spec/cs.md#cswait) — a CSWait signals the gate
+once its right is waiting.
+
+*0.3.1 (fixed in 0.3.2):* CSWait signalled the gate when it registered
+its semaphore, then ran its `prior_cb` hook, then acquired. A CSRelease
+in the same batch could complete the round in between: the CSWait
+missed it and its pending item never ran.
+
+*Scenario:* none (timing); the reference's unit tests force it with a
+slow `prior_cb`.
+
+### Gate missed a fast CSWait
+
+*Spec:* [queue.md#cs-gate](spec/queue.md#cs-gate) — the gate does not
+judge "waiting" by registration.
+
+*0.3.1 (fixed in 0.3.2):* the gate waited until each identifier was in
+`cs_set`. A CSWait whose round an outside CSRelease completed, and
+that cleaned up, before the gate looked was already gone: the base
+gate waited forever holding the queue lock, the sim gate stayed
+closed.
+
+*Scenario:* none (timing); the reference's unit tests force it.
+
+### Late joiner
+
+*Spec:* [cs.md#cswait](spec/cs.md#cswait) — the last CSWait using a
+semaphore removes its registration.
+
+*0.3.1 (fixed in 0.3.2):* every CSWait's cleanup removed its
+semaphore's registration. A CSWait that joined after a round fired,
+before the earlier CSWait cleaned up, was left waiting on a semaphore
+no CSRelease could reach.
+
+*Scenario:* none (timing); the reference's unit tests force it.
+

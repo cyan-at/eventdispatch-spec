@@ -20,6 +20,9 @@
   `cs/unit-reacquire` (53 in all).
 - Sim cancel MAY come from any thread; taking an event to fire and
   cancelling it are atomic with respect to each other.
+- CS registration: the gate waits until each CSWait is waiting on its
+  semaphore (not merely registered, and not judged by registration);
+  the last CSWait using a semaphore removes its registration.
 
 ## v0.1.0 (2026-11-28)
 

@@ -87,8 +87,12 @@ as its pre-drain hook:
    of those claimed in this batch), so a batch costs its total number
    of lefts, whatever the number of live CSWaits.
 3. Dispatch every accepted CSWait.
-4. **Wait until every accepted CSWait has registered** its semaphore.
-   A rejected CSWait MUST NOT be waited for.
+4. **Wait until every accepted CSWait is waiting** on its semaphore —
+   its right registered with the semaphore, not merely the semaphore
+   with the registry — or has failed. A rejected CSWait MUST NOT be
+   waited for. The gate MUST NOT judge this by whether the CSWait is
+   still registered: a CSWait whose round completes before the gate
+   looks has already cleaned up, and must not be missed.
 5. Continue the drain with the remaining items.
 
 The wait in step 4 is what lets a `CSRelease` in the same batch find
