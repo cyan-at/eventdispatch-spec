@@ -23,6 +23,8 @@
 - CS registration: the gate waits until each CSWait is waiting on its
   semaphore (not merely registered, and not judged by registration);
   the last CSWait using a semaphore removes its registration.
+- Stress mode: runners SHOULD run scenarios under random delays at
+  every thread hand-off; the reference runner's `--stress`.
 
 ## v0.1.0 (2026-11-28)
 

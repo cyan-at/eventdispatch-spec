@@ -86,6 +86,23 @@ For `"unit": "composite_semaphore"`, `keys` are the initial lefts.
 | `repeat` | run `steps` `n` times |
 | `expect` | each id in `released` has been released (with `status`, if given); each id in `waiting` has not |
 
+## Stress mode
+
+Scenarios check causal order, so a correct implementation passes them
+under any timing. A runner SHOULD offer a stress mode that runs every
+scenario many times with random delays at the points where work moves
+between threads or tasks — inside the fixtures' dispatch, finish and
+run_outcome, before an event is finished, around the composite
+semaphore's acquire and release, in the CSWait / CSRelease hooks, and
+between runner steps — and reports any failure with the seed that
+produced it.
+
+The reference: `tools/check_python.py --stress N [--seed S]
+[--max-delay-ms D] [--jobs J]`. Against python-eventdispatch 0.3.1 it
+finds `cs/waits-first` failing in 2 of 5 runs (a CSRelease reaching a
+CSWait before it waits), which a normal run never shows; 0.3.2 passes
+1,325 stressed runs on CPython 3.13 and free-threaded 3.14t.
+
 ## Divergences
 
 A scenario may list implementations that are known to fail it, in

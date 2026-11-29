@@ -10,6 +10,16 @@ scenario file should be updated).
 Usage:
   python3 tools/check_python.py [scenario.json ...]
   python3 tools/check_python.py --verbose
+  python3 tools/check_python.py --stress 20 [--seed 1] [--max-delay-ms 5] [--jobs 3]
+
+--stress N runs every scenario N times with random delays (up to
+--max-delay-ms) injected wherever the framework hands off between
+threads: inside every fixture's dispatch / finish / run_outcome, before
+dispatch_finish, CompositeSemaphore.acquire / release, the CSWait and
+CSRelease hooks, and each runner step. On a GIL build the switch
+interval is also cut to 10 us. Delays only perturb timing; every
+scenario must still pass. A failure prints its seed and repetition so
+it can be replayed.
 
 Requires: pip install eventdispatch (>= 0.3.2)
 """
@@ -17,9 +27,11 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import functools
 import io
 import json
 import pathlib
+import random
 import sys
 import threading
 import time
@@ -502,6 +514,94 @@ def _jsonable(x):
 
 
 # ---------------------------------------------------------------------
+# stress mode
+# ---------------------------------------------------------------------
+
+_STRESS = {"rng": None, "max": 0.0, "lock": threading.Lock()}
+
+
+def jitter():
+    """sleep a random 0..max-delay; no-op unless stress mode is on"""
+    if _STRESS["rng"] is None:
+        return
+    with _STRESS["lock"]:
+        d = _STRESS["rng"].uniform(0, _STRESS["max"])
+    time.sleep(d)
+
+
+def _jittered(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        jitter()
+        return fn(*args, **kwargs)
+    return wrapper
+
+
+def install_stress(seed, max_delay_ms):
+    """patch timing jitter into the hand-off points (this process only)"""
+    from eventdispatch.composite_semaphore import CompositeSemaphore
+    from eventdispatch.core import EventDispatch
+    _STRESS["rng"] = random.Random(seed)
+    _STRESS["max"] = max_delay_ms / 1000.0
+    if getattr(sys, "_is_gil_enabled", lambda: True)():
+        sys.setswitchinterval(1e-5)
+    for cls in set(FIXTURES.values()) - {CSWait, CSRelease, TimerWait}:
+        for m in ("dispatch", "finish", "run_outcome"):
+            if m in cls.__dict__:
+                setattr(cls, m, _jittered(cls.__dict__[m]))
+    for cls, m in ((EventDispatch, "dispatch_finish"),
+                   (CompositeSemaphore, "acquire"),
+                   (CompositeSemaphore, "release"),
+                   (CSWait, "prior_cb"), (CSWait, "post_cb"),
+                   (CSRelease, "prior_cb")):
+        setattr(cls, m, _jittered(getattr(cls, m)))
+
+
+def _stress_task(task):
+    """worker: run one (file, repetition) under jitter"""
+    path, rep, seed, max_delay_ms = task
+    if _STRESS["rng"] is None:
+        install_stress(seed, max_delay_ms)
+    with _STRESS["lock"]:
+        _STRESS["rng"].seed("{}:{}:{}".format(seed, path, rep))
+    sc = json.loads(pathlib.Path(path).read_text())
+    err = None
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            run_scenario(sc)
+    except ScenarioFailure as e:
+        err = str(e)
+    except Exception as e:  # a harness or library crash is a failure too
+        err = "{}: {}".format(type(e).__name__, e)
+    return path, rep, err
+
+
+def run_stress(files, n, seed, max_delay_ms, jobs):
+    import multiprocessing as mp
+    tasks = [(str(f), rep, seed, max_delay_ms)
+             for rep in range(n) for f in files]
+    failures = {}
+    ctx = mp.get_context("spawn")
+    with ctx.Pool(jobs) as pool:
+        for path, rep, err in pool.imap_unordered(_stress_task, tasks):
+            sc = json.loads(pathlib.Path(path).read_text())
+            if REFERENCE in sc.get("divergences", {}):
+                continue
+            if err is not None:
+                failures.setdefault(path, []).append((rep, err))
+    print("stress: {} scenarios x {} runs, seed {}, delays up to {} ms, "
+          "{} jobs".format(len(files), n, seed, max_delay_ms, jobs))
+    for path in sorted(failures):
+        reps = failures[path]
+        print("FAIL   {} ({}/{} runs)".format(
+            pathlib.Path(path).relative_to(ROOT), len(reps), n))
+        rep, err = reps[0]
+        print("       first: rep {}: {}".format(
+            rep, err.splitlines()[0][:200]))
+    print("{} scenario runs, {} failed".format(
+        len(tasks), sum(len(v) for v in failures.values())))
+    return 1 if failures else 0
+
 
 def run_scenario(sc):
     if sc.get("unit") == "composite_semaphore":
@@ -514,9 +614,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="*")
     ap.add_argument("--verbose", action="store_true")
+    ap.add_argument("--stress", type=int, default=0, metavar="N")
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--max-delay-ms", type=float, default=5.0)
+    ap.add_argument("--jobs", type=int, default=3)
     a = ap.parse_args()
-    files = [pathlib.Path(f) for f in a.files] or sorted(
+    files = [pathlib.Path(f).resolve() for f in a.files] or sorted(
         SCENARIOS.rglob("*.json"))
+    if a.stress:
+        sys.exit(run_stress(files, a.stress, a.seed, a.max_delay_ms,
+                            a.jobs))
     bad = 0
     for f in files:
         sc = json.loads(f.read_text())

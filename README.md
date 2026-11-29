@@ -43,6 +43,13 @@ pip install "eventdispatch>=0.3.2"
 python3 tools/check_python.py
 ```
 
+Stress mode (random delays at every thread hand-off, see
+[conformance/README.md](conformance/README.md#stress-mode)):
+
+```bash
+python3 tools/check_python.py --stress 10 --seed 1
+```
+
 ## Using the suite from an implementation
 
 Pin a tag of this repository (as a git submodule, or by downloading
