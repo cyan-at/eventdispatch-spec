@@ -7,7 +7,7 @@ defines the behavior every language implementation shares, so that
 the same queue items produce the same outcomes everywhere.
 
 The reference implementation is
-[python-eventdispatch](https://github.com/cyan-at/python-eventdispatch)
+[python-eventdispatch](https://github.com/pontlabsai/python-eventdispatch)
 0.3.2. Where it departs from this text, the departure is listed in
 [DIVERGENCES.md](../DIVERGENCES.md).
 
