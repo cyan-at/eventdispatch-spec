@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/cyan-at/eventdispatch-spec/schemas/record.schema.json",
+  "$id": "https://github.com/pontlabsai/eventdispatch-spec/schemas/record.schema.json",
   "title": "eventdispatch record",
   "description": "One completion of a recording event (spec/recording.md#records).",
   "type": "object",
