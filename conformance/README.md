@@ -21,6 +21,7 @@ with its own **runner**. The reference runner is
    | `sim` | sim dispatch ([sim.md](../spec/sim.md)) |
    | `sim-recording` | recording dispatch on the sim clock |
    | `wall-recording` | recording dispatch on the wall clock |
+   | `core`, `queue-gate-once`, `queue-routed`, `cs-traced`, `sim-stepped` | a branch of a trunk level ([fixtures](fixtures.md#branches)) |
 
 3. Run the `steps` in order (below).
 4. Tear down: release all latches, clear CS waits, cancel live
@@ -40,6 +41,7 @@ semaphore directly, with no dispatch ([unit steps](#unit-steps)).
 | `switch` | set the dispatch switch to `on` |
 | `clear_cs_waits` | clear CS waits (all, or on `key`) |
 | `cancel` | cancel `event_id` |
+| `dispatch_direct` | (`core` only) deserialize and construct `item`, then call the dispatch's `dispatch` with it directly, bypassing any queue; a refusal (switch off) is not a failure of the step |
 
 **Settle** is the only place time appears, and it belongs to the
 runner, never the implementation under test: poll the queue length,

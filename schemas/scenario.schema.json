@@ -36,7 +36,12 @@
         "cs",
         "sim",
         "sim-recording",
-        "wall-recording"
+        "wall-recording",
+        "core",
+        "queue-gate-once",
+        "queue-routed",
+        "cs-traced",
+        "sim-stepped"
       ]
     },
     "unit": {
@@ -79,7 +84,8 @@
               "add_left",
               "clear_left",
               "forget",
-              "repeat"
+              "repeat",
+              "dispatch_direct"
             ]
           }
         }

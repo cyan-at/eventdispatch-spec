@@ -1,0 +1,49 @@
+{
+  "id": "trunk/queue-routed",
+  "profile": "queue",
+  "spec": "trunk.md#blackboardqueuecved",
+  "description": "A branch overriding do_dispatch routes an unregistered name to a registered event, then uses the level's do_dispatch.",
+  "dispatch": "queue-routed",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxAlias",
+          "a"
+        ],
+        [
+          "FxLog",
+          "b"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "contains": [
+          [
+            "dispatch",
+            "a"
+          ],
+          [
+            "finish",
+            "a"
+          ],
+          [
+            "dispatch",
+            "b"
+          ],
+          [
+            "finish",
+            "b"
+          ]
+        ],
+        "length": 4
+      }
+    }
+  ]
+}

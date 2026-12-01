@@ -1,4 +1,4 @@
-# eventdispatch specification v0.3 — overview
+# eventdispatch specification v0.4 — overview
 
 eventdispatch is a framework for running work as **Events**. An
 Event is constructed from a serialized queue item, dispatched, and
@@ -30,7 +30,7 @@ Something happens only because an Event finished.**
 
 | Profile | Status | Documents | Scenarios |
 |---|---|---|---|
-| **base** | required | [core](core.md), [queue](queue.md), [cs](cs.md) | `queue/`, `cs/` |
+| **base** | required | [core](core.md), [queue](queue.md), [cs](cs.md), [trunk](trunk.md) | `queue/`, `cs/`, `trunk/` |
 | timed | optional | [timed](timed.md) | `timed/` |
 | sim | optional | [sim](sim.md) | `sim/` |
 | recording | optional | [recording](recording.md) | `recording/` |
@@ -43,6 +43,11 @@ clock; an implementation that claims `recording` claims `sim` too.
 The [carrier](carrier.md) document is informative in v0.3: it fixes
 the wire encoding of queue items and records, and names the channels
 a carrier moves them on, without conformance scenarios.
+
+The dispatches form one chain, the [trunk](trunk.md): `EventDispatch`,
+`BlackboardQueueCVED`, `CSBQCVED`, then `SimClockCSBQCVED` and the
+recording dispatches. Every level is a public base that applications
+extend through hooks.
 
 ## Terms
 
@@ -64,11 +69,11 @@ orientation; it is not a requirement.
 
 ## Versioning
 
-This is specification **v0.3**. Implementations match its major and
+This is specification **v0.4**. Implementations match its major and
 minor version; patch versions are independent.
 
-- An implementation versioned **0.3.x** implements spec 0.3 —
-  python-eventdispatch 0.3.2, go-eventdispatch 0.3.0, and so on. Each
+- An implementation versioned **0.4.x** implements spec 0.4; one
+  versioned 0.3.x implements spec 0.3. Each
   releases its own patches (bug fixes) without a spec change.
 - A spec change that implementations must follow — a new or changed
   rule — bumps the minor version (0.4.0), and implementations that
@@ -77,4 +82,4 @@ minor version; patch versions are independent.
   rules that already exist; implementations need no new release.
 
 An implementation states the profiles it implements with the version,
-e.g. "eventdispatch spec v0.3: base, sim".
+e.g. "eventdispatch spec v0.4: base, sim".

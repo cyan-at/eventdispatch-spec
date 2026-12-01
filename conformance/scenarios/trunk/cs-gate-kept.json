@@ -1,0 +1,59 @@
+{
+  "id": "trunk/cs-gate-kept",
+  "profile": "cs",
+  "spec": "trunk.md#csbqcved",
+  "description": "A branch overriding prior_cb and calling the level's keeps the CS gate: a CSRelease in the CSWait's own batch still releases it.",
+  "dispatch": "cs-traced",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "CSWait",
+          "k",
+          "r1",
+          "FxLog",
+          "a"
+        ],
+        [
+          "CSRelease",
+          "k",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "contains": [
+          [
+            "prior_cb"
+          ],
+          [
+            "dispatch",
+            "a"
+          ],
+          [
+            "finish",
+            "a"
+          ]
+        ],
+        "order": [
+          [
+            [
+              "prior_cb"
+            ],
+            [
+              "dispatch",
+              "a"
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
