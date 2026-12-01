@@ -80,7 +80,7 @@ minor version; patch versions are independent.
   adopt it release 0.4.x.
 - A spec patch (0.3.1) only clarifies wording, adds scenarios for
   rules that already exist, or names structure the reference already
-  has (0.3.2, the trunk); the reference needs no new release, and a
+  has (0.3.3, the trunk); the reference needs no new release, and a
   port that lacks the structure adopts it in its next patch.
 
 An implementation states the profiles it implements with the version,

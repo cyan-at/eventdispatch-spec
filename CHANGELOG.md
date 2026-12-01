@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.3.2
+## v0.3.3
 
 - **Trunk:** the dispatches form one chain of named levels —
   `EventDispatch`, `BlackboardQueueCVED`, `CSBQCVED`,

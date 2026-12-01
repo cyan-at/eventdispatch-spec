@@ -40,7 +40,7 @@ decides what happens next.
 ## Checking the reference
 
 ```bash
-pip install "eventdispatch>=0.3.2"
+pip install "eventdispatch>=0.3.3"
 python3 tools/check_python.py
 ```
 
