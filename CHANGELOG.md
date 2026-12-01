@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.3.3
+
+- **Trunk:** the dispatches form one chain of named levels —
+  `EventDispatch`, `BlackboardQueueCVED`, `CSBQCVED`,
+  `SimClockCSBQCVED`, `SimClockRecordingDispatch`,
+  `WallClockRecordingDispatch` — and every level is a public base an
+  application extends through hooks ([trunk.md](spec/trunk.md)).
+  This names the structure the reference already has, so it is part
+  of spec 0.3: python-eventdispatch 0.3.3 conforms unchanged, and the
+  ports adopt it in their next 0.3.x releases.
+- **Hooks:** `dispatch`, `dispatch_finish`, `reserve_event_id` /
+  `release_event_id` (core); the drain cycle `idle`, `prior_cb` (the
+  gate verdict), `drain`, `do_dispatch`, `post_cb`, `after_drain`
+  (queue); `step_world` (sim).
+- **Conformance:** 6 `trunk/` scenarios run branches of the levels
+  (fixtures.md#branches), with the new step `dispatch_direct`.
+  59 scenarios in all.
+
 ## v0.3.0 (2026-11-28)
 
 First release. Its version matches the implementations that follow

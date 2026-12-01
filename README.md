@@ -6,7 +6,7 @@ dispatched concurrently, and finished — where only an event's finish
 decides what happens next.
 
 **Version: v0.3** · Reference implementation:
-[python-eventdispatch](https://github.com/pontlabsai/python-eventdispatch) 0.3.2
+[python-eventdispatch](https://github.com/pontlabsai/python-eventdispatch) 0.3.3
 
 ## Contents
 
@@ -30,16 +30,17 @@ decides what happens next.
 
 | Language | Repository | Claims |
 |---|---|---|
-| Python | [python-eventdispatch](https://github.com/pontlabsai/python-eventdispatch) | v0.3: base, timed, sim, recording |
-| Go | [go-eventdispatch](https://github.com/pontlabsai/go-eventdispatch) | in progress |
-| Kotlin | [kotlin-eventdispatch](https://github.com/pontlabsai/kotlin-eventdispatch) | planned |
-| TypeScript | [typescript-eventdispatch](https://github.com/pontlabsai/typescript-eventdispatch) | planned |
-| Rust | [rust-eventdispatch](https://github.com/pontlabsai/rust-eventdispatch) | planned |
+| Python | [python-eventdispatch](https://github.com/pontlabsai/python-eventdispatch) | v0.3: base, timed, sim, recording (0.3.3) |
+| Go | [go-eventdispatch](https://github.com/pontlabsai/go-eventdispatch) | v0.3: base |
+| Kotlin / Java | [kotlin-eventdispatch](https://github.com/pontlabsai/kotlin-eventdispatch) | v0.3: base |
+| TypeScript | [typescript-eventdispatch](https://github.com/pontlabsai/typescript-eventdispatch) | v0.3: base, sim, recording |
+| Rust | [rust-eventdispatch](https://github.com/pontlabsai/rust-eventdispatch) | in progress (v0.3) |
+| C++ | [cpp-eventdispatch](https://github.com/pontlabsai/cpp-eventdispatch) | planned (v0.3) |
 
 ## Checking the reference
 
 ```bash
-pip install "eventdispatch>=0.3.2"
+pip install "eventdispatch>=0.3.3"
 python3 tools/check_python.py
 ```
 

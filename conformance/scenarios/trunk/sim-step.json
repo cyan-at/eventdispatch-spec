@@ -1,0 +1,54 @@
+{
+  "id": "trunk/sim-step",
+  "profile": "sim",
+  "spec": "trunk.md#simclockcsbqcved",
+  "description": "A branch overriding step_world sees each interval of the sim clock before the completion at its end fires.",
+  "dispatch": "sim-stepped",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxSim",
+          "a",
+          2,
+          [
+            "FxSim",
+            "b",
+            3
+          ]
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "step",
+            0,
+            2
+          ],
+          [
+            "finish",
+            "a",
+            2
+          ],
+          [
+            "step",
+            2,
+            5
+          ],
+          [
+            "finish",
+            "b",
+            5
+          ]
+        ]
+      }
+    }
+  ]
+}

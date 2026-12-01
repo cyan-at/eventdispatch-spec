@@ -1,0 +1,88 @@
+{
+  "id": "trunk/queue-gate",
+  "profile": "queue",
+  "spec": "trunk.md#blackboardqueuecved",
+  "description": "A branch whose prior_cb closes the gate once: that cycle drains nothing and skips post_cb; the next cycle drains the item. after_drain runs every cycle with the verdict.",
+  "dispatch": "queue-gate-once",
+  "steps": [
+    {
+      "op": "inject",
+      "items": [
+        [
+          "FxLog",
+          "a"
+        ]
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "contains": [
+          [
+            "after_drain",
+            false
+          ],
+          [
+            "post_cb"
+          ],
+          [
+            "after_drain",
+            true
+          ],
+          [
+            "dispatch",
+            "a"
+          ],
+          [
+            "finish",
+            "a"
+          ]
+        ],
+        "order": [
+          [
+            [
+              "after_drain",
+              false
+            ],
+            [
+              "post_cb"
+            ]
+          ],
+          [
+            [
+              "post_cb"
+            ],
+            [
+              "after_drain",
+              true
+            ]
+          ],
+          [
+            [
+              "after_drain",
+              false
+            ],
+            [
+              "dispatch",
+              "a"
+            ]
+          ],
+          [
+            [
+              "dispatch",
+              "a"
+            ],
+            [
+              "finish",
+              "a"
+            ]
+          ]
+        ],
+        "length": 5
+      }
+    }
+  ]
+}

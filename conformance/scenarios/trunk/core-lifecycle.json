@@ -1,0 +1,64 @@
+{
+  "id": "trunk/core-lifecycle",
+  "profile": "queue",
+  "spec": "trunk.md#eventdispatch",
+  "description": "EventDispatch with no queue: dispatch runs the event and then its finish; a failed dispatch is released without finish.",
+  "dispatch": "core",
+  "steps": [
+    {
+      "op": "dispatch_direct",
+      "item": [
+        "FxLog",
+        "a"
+      ]
+    },
+    {
+      "op": "dispatch_direct",
+      "item": [
+        "FxFail",
+        "b"
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "contains": [
+          [
+            "dispatch",
+            "a"
+          ],
+          [
+            "finish",
+            "a"
+          ],
+          [
+            "dispatch",
+            "b"
+          ]
+        ],
+        "absent": [
+          [
+            "finish",
+            "b"
+          ]
+        ],
+        "order": [
+          [
+            [
+              "dispatch",
+              "a"
+            ],
+            [
+              "finish",
+              "a"
+            ]
+          ]
+        ],
+        "length": 3
+      }
+    }
+  ]
+}

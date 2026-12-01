@@ -1,0 +1,49 @@
+{
+  "id": "trunk/core-switch",
+  "profile": "queue",
+  "spec": "trunk.md#eventdispatch",
+  "description": "EventDispatch drops an event dispatched while the switch is off.",
+  "dispatch": "core",
+  "steps": [
+    {
+      "op": "switch",
+      "on": false
+    },
+    {
+      "op": "dispatch_direct",
+      "item": [
+        "FxLog",
+        "a"
+      ]
+    },
+    {
+      "op": "switch",
+      "on": true
+    },
+    {
+      "op": "dispatch_direct",
+      "item": [
+        "FxLog",
+        "b"
+      ]
+    },
+    {
+      "op": "settle"
+    },
+    {
+      "op": "expect",
+      "trace": {
+        "equals": [
+          [
+            "dispatch",
+            "b"
+          ],
+          [
+            "finish",
+            "b"
+          ]
+        ]
+      }
+    }
+  ]
+}

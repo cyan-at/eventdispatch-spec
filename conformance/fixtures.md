@@ -36,3 +36,20 @@ Recording events (recording deserialize: zero arguments allowed).
 | `FxRecFail` | `tag, duration` | quote `duration` | fail | default |
 | `FxRecWall` | `tag, outcome, wake` | no quote | set wake; return `outcome` | default |
 | `FxRecWallWait` | `tag` | no quote | trace `["dispatch", tag]`; wait for the preempt request (no timeout); return `"STOPPED"` | set wake false; return notes `{"note": "stopped"}` |
+
+## Branches
+
+Dispatches the runner builds from a [trunk](../spec/trunk.md) level,
+overriding only the hooks listed. Every other hook keeps the level's
+behavior. Trace entries are appended to the same trace as the events'.
+
+| `dispatch` | Level | Overrides |
+|---|---|---|
+| `core` | `EventDispatch` | nothing; the runner calls its `dispatch` directly (`dispatch_direct`) |
+| `queue-gate-once` | `BlackboardQueueCVED` | `prior_cb`: false on its first call, then the level's; `post_cb`: trace `["post_cb"]`; `after_drain(gate_open)`: trace `["after_drain", gate_open]` |
+| `queue-routed` | `BlackboardQueueCVED` | `do_dispatch(item)`: an item named `FxAlias` is renamed `FxLog`; then the level's `do_dispatch` |
+| `cs-traced` | `CSBQCVED` | `prior_cb`: trace `["prior_cb"]`, then the level's (the CS gate) |
+| `sim-stepped` | `SimClockCSBQCVED` | `step_world(from, to)`: trace `["step", from, to]` |
+
+`FxAlias` is not registered: only the branch's routing makes it run.
+

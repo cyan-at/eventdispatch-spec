@@ -39,7 +39,7 @@ import time
 from eventdispatch.common1 import BlackboardQueueCVED, CommonEvent, TimerWait
 from eventdispatch.composite_semaphore import (
     CompositeSemaphore, CSBQCVED, CSRelease, CSWait)
-from eventdispatch.core import Blackboard
+from eventdispatch.core import Blackboard, EventDispatch
 from eventdispatch.recording import (
     RecordingEvent, SimClockRecordingDispatch, WallClockRecordingDispatch)
 from eventdispatch.sim import SimClockCSBQCVED, SimEvent
@@ -226,7 +226,49 @@ FIXTURES = {
     "CSWait": CSWait, "CSRelease": CSRelease, "TimerWait": TimerWait,
 }
 
+# -- branches of trunk levels (fixtures.md#branches) ---------------------
+
+class QueueGateOnce(BlackboardQueueCVED):
+    def __init__(self, blackboard, name):
+        super().__init__(blackboard, name)
+        self._closed_once = False
+
+    def prior_cb(self, blackboard):
+        if not self._closed_once:
+            self._closed_once = True
+            return False
+        return super().prior_cb(blackboard)
+
+    def post_cb(self, blackboard):
+        _trace(blackboard, ["post_cb"])
+
+    def after_drain(self, blackboard, gate_open):
+        _trace(blackboard, ["after_drain", gate_open])
+
+
+class QueueRouted(BlackboardQueueCVED):
+    def do_dispatch(self, blackboard, item):
+        if len(item) > 0 and item[0] == "FxAlias":
+            item = ["FxLog"] + list(item[1:])
+        return super().do_dispatch(blackboard, item)
+
+
+class CSTraced(CSBQCVED):
+    def prior_cb(self, blackboard):
+        _trace(blackboard, ["prior_cb"])
+        return super().prior_cb(blackboard)
+
+
+class SimStepped(SimClockCSBQCVED):
+    def step_world(self, from_t, to_t):
+        _trace(self.blackboard, ["step", from_t, to_t])
+
+
 DISPATCHES = {
+    "queue-gate-once": QueueGateOnce,
+    "queue-routed": QueueRouted,
+    "cs-traced": CSTraced,
+    "sim-stepped": SimStepped,
     "queue": BlackboardQueueCVED,
     "cs": CSBQCVED,
     "sim": SimClockCSBQCVED,
@@ -415,6 +457,55 @@ class Harness:
                 self.run_step(step)
         finally:
             self.teardown()
+
+
+class CoreHarness:
+    """An EventDispatch with no queue: dispatch_direct calls its
+    dispatch with a constructed event (trunk.md#eventdispatch)."""
+
+    def __init__(self, scenario):
+        self.sc = scenario
+        bb = Blackboard()
+        bb["fx_trace"] = []
+        bb["fx_trace_lock"] = threading.Lock()
+        bb["fx_latches"] = {}
+        for name, cls in FIXTURES.items():
+            bb[name] = cls
+        self.bb = bb
+        self.ed = EventDispatch(bb, "fx_dispatch")
+
+    def signature(self):
+        with self.bb["fx_trace_lock"]:
+            t = len(self.bb["fx_trace"])
+        with self.ed.dispatch_mutex:
+            th = len(self.ed.thread_registry)
+        return (0, t, th)
+
+    def run_step(self, step):
+        op = step["op"]
+        if op == "dispatch_direct":
+            item = step["item"]
+            cls = FIXTURES[item[0]]
+            ctor_args, dispatch_args = cls.deserialize(self.ed, self.bb, list(item[1:]))
+            try:
+                self.ed.dispatch(cls(*ctor_args), *dispatch_args)
+            except Exception:
+                pass  # refused: the switch is off (trunk.md#eventdispatch)
+        elif op == "settle":
+            Harness.settle(self)
+        elif op == "switch":
+            with self.ed.dispatch_switch_mutex:
+                self.ed.dispatch_switch = step["on"]
+        elif op == "expect":
+            Harness.check(self, step)
+        else:
+            raise ScenarioFailure("unknown op {} for core".format(op))
+
+    def run(self):
+        for step in self.sc["steps"]:
+            self.run_step(step)
+        for ev in list(self.bb["fx_latches"].values()):
+            ev.set()
 
 
 # ---------------------------------------------------------------------
@@ -606,6 +697,8 @@ def run_stress(files, n, seed, max_delay_ms, jobs):
 def run_scenario(sc):
     if sc.get("unit") == "composite_semaphore":
         CSHarness(sc).run()
+    elif sc.get("dispatch") == "core":
+        CoreHarness(sc).run()
     else:
         Harness(sc).run()
 
