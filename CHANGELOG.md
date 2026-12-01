@@ -10,6 +10,13 @@
   This names the structure the reference already has, so it is part
   of spec 0.3: python-eventdispatch 0.3.3 conforms unchanged, and the
   ports adopt it in their next 0.3.x releases.
+- **Events and the blackboard:** every implementation keeps the
+  reference's event interface (`deserialize(ed, blackboard, tokens)`,
+  the `(event_id, blackboard)` constructor, `dispatch(ed, args)`,
+  `finish(ed, args)`, `get_id()`), and the blackboard is the registry
+  and holds `<name>_queue`, `<name>_hb` and `<name>_dispatch` (plus
+  `_mutex` / `_cv` where the language has them). The drain loop is
+  `run(blackboard, prefix, ...)`.
 - **Hooks:** `dispatch`, `dispatch_finish`, `reserve_event_id` /
   `release_event_id` (core); the drain cycle `idle`, `prior_cb` (the
   gate verdict), `drain`, `do_dispatch`, `post_cb`, `after_drain`
