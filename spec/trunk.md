@@ -31,6 +31,43 @@ Extending a level MUST NOT require re-implementing the level's own
 behavior: a branch overrides a hook and can reach the level's own
 version of that hook (`super`, an embedded value, a default method).
 
+## Events
+
+Every implementation keeps the reference's event interface, spelled in
+its language:
+
+| Member | Called | Does |
+|---|---|---|
+| constructor `(event_id, blackboard)` | by the queue level, with what `deserialize` returned | — |
+| `deserialize(ed, blackboard, tokens)` | for each queue item, before construction; a function of the event *type*, not an instance | returns the constructor arguments and the dispatch arguments, or rejects the item |
+| `dispatch(ed, args)` | in the event's own task | the work |
+| `finish(ed, args)` | after `dispatch` returns | decides what is dispatched next |
+| `get_id()` | any time | the event id |
+
+`ed` is the dispatch running the event, so an event reaches the
+blackboard, the queue and the other events through it. Where a
+language cannot pass a type as a value (Kotlin, C++, Go, Rust), an
+event type is registered as an entry holding its constructor and its
+`deserialize`.
+
+## The blackboard
+
+The blackboard is where a dispatch and its events meet. A queue-level
+dispatch named `name` keeps these keys on it:
+
+| Key | Holds |
+|---|---|
+| `<event type name>` | the event type (or its registered entry): the blackboard **is** the registry |
+| `<name>_queue` | the queue: a list of items |
+| `<name>_hb` | the heartbeat: true while the dispatch runs; `run` returns once it is false and nothing is left to do |
+| `<name>_dispatch` | the dispatch itself |
+| `<name>_mutex`, `<name>_cv` | the queue's lock and condition variable, where the language has them |
+
+A producer enqueues by appending items to `<name>_queue` under
+`<name>_mutex` and notifying `<name>_cv`. Implementations MAY also
+offer an `enqueue` that does exactly that. Two dispatches with different
+names can share one blackboard.
+
 ## EventDispatch
 
 The lifecycle of [core](core.md), with no queue.
@@ -46,7 +83,11 @@ While the dispatch switch is off, `dispatch` refuses the event: it does not run,
 ## BlackboardQueueCVED
 
 Adds the queue of [queue](queue.md) and one drain loop that every
-level above shares. The loop runs one **cycle** at a time:
+level above shares. The loop is `run(blackboard, prefix, ...)`, a
+blocking call meant as a task's or thread's entry point, as in the
+reference. Implementations MAY also offer `start` / `stop`
+conveniences that run it on a new task and end it through
+`<name>_hb`. The loop runs one **cycle** at a time:
 
 1. Wait while `idle()` is true.
 2. `prior_cb()`. Its result is the **gate verdict**: false closes the
